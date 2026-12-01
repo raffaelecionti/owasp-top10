@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -33,17 +34,17 @@ class UserController extends Controller
      }
 
     public function update(Request $request, $id)
-{
-    $user = Auth::user();
+    {
+        $user = User::findOrFail($id);
+        $validateData = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,'.$id,
+        ]);
 
-    if (!$user || $user->id != $id) {
-        abort(403);
+        $user->update($validateData);
+
+        return back()->with('message', 'User updated');
     }
-
-    $user->update($request->only(['name', 'email']));
-
-    return back()->with('message', 'User updated');
-}
     public function changeEmail(Request $request){
         
         if(!$user = Auth::user())
@@ -112,7 +113,16 @@ class UserController extends Controller
     }
 
     public function download(Request $request) {
-        return response()->download(storage_path('app/private/'.$request->get('filename')));
+ // SECURE
+ $filename = $request->get('filename');
+        if(!file_exists(storage_path('app/private/'.$filename))){
+            return back()->with('message','File not found');
+        }
+        return Storage::disk('local')->download($request->get('filename'));
+
+
+    // USECURE
+        //return response()->download(storage_path('app/private/'.$request->get('filename')));
     }
 
     public function upload(Request $request)

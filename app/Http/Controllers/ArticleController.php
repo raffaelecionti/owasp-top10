@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 
 use App\Models\Article;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Services\HtmlFilterService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ArticleController extends Controller
 {
@@ -31,9 +32,9 @@ class ArticleController extends Controller
         //$articles = Article::whereRaw("title like '%{$request->search}%'")->get();
 
         // SECURE
-       // $validatedData = $request->validate([
-           // 'search' => 'required|string|max:255',
-      //  ]);
+        $validatedData = $request->validate([
+            'search' => 'required|string|max:255',
+        ]);
         $articles = Article::where('title', 'LIKE', "%{$request->search}%")
                            ->orWhere('content', 'LIKE', "%{$request->search}%")
                            ->get();
@@ -73,7 +74,7 @@ class ArticleController extends Controller
         $articleData = $request->all();
 
         // SECURE
-        //$articleData['content'] = $htmlFilterService->filterHtml($articleData['content']);
+        $articleData['content'] = $htmlFilterService->filterHtml($articleData['content']);
         
         if(!key_exists('user_id',$articleData)){
             $articleData['user_id']= Auth::id();
@@ -119,6 +120,8 @@ class ArticleController extends Controller
     
     public function destroy(Article $article, Request $request)
     {
+        Gate::authorize('update', $article);
+        $article->delete();
         // SECURE
          if(Auth::id() !== $article->user_id){
             return redirect()->route('articles.show', $article)->with('message','Not authorized');

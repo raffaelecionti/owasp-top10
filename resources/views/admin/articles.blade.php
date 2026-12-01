@@ -41,7 +41,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            {{-- UNSECURE --}}
+                                            {{--  UNSECURE
                                             <a href="{{route('admin.articles.toggle',$article->id)}}" class="btn btn-sm {{ $article->published ? 'btn-outline-danger' : 'btn-outline-success' }}">
                                                 @if($article->published)
                                                     <i class="bi bi-x-circle me-1"></i> Unpublish
@@ -49,15 +49,16 @@
                                                     <i class="bi bi-check-circle me-1"></i> Publish
                                                 @endif
                                             </a>
+                                            --}}
                                             {{-- SECURE --}}
-                                            {{-- <form action="{{route('articles.toggle',$article->id)}}" method="post" class="d-inline">
+                                             <form action="{{route('admin.articles.toggle',$article->id)}}" method="post" class="d-inline">
                                                 @csrf
                                                 @if($article->published)
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i> Unpublish</button>
                                                 @else
                                                 <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check-circle me-1"></i> Publish</button>
                                                 @endif
-                                            </form> --}}
+                                            </form> 
                                         </td>
                                     </tr>
                                     @endforeach
